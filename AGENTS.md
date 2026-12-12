@@ -28,7 +28,7 @@ No Makefile or npm scripts. Key commands:
 - `skills/context7/scripts/context7.sh search "library-name"` — search for a library ID
 - `skills/context7/scripts/context7.sh docs "<library-id>" "[topic]" "[mode]"` — fetch library docs
 - `bash scripts/verify-harness.sh --format=text --status` — verify harness maturity
-- `bash tests/context7.sh` and `bash tests/check-plugin-version.sh` — run the behavioural tests (offline; see README "Tests")
+- `bash tests/context7.sh` — run the behavioural tests (offline; see README "Tests")
 
 ## Rules
 

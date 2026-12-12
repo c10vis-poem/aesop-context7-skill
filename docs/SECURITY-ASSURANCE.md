@@ -11,7 +11,7 @@ This document states what a user can expect from this repository in terms of sec
 | --- | --- | --- |
 | Skill instructions for an AI agent | `skills/context7/SKILL.md` | Read by the agent as instructions; not executed |
 | REST API wrapper | `skills/context7/scripts/context7.sh` | On the user's machine, run by the agent or the user |
-| Repository checks | `Build/Scripts/check-plugin-version.sh`, `Build/hooks/pre-push`, `scripts/verify-harness.sh`, `tests/*.sh` | On contributors' machines (the pre-push hook runs `check-plugin-version.sh`, the others are run by hand); `tests/*.sh` also in this repository's CI |
+| Repository checks | `.pre-commit-config.yaml`, `scripts/verify-harness.sh`, `tests/*.sh` | On contributors' machines (`.envrc` installs the pre-commit hooks, the scripts are run by hand); `tests/*.sh` also in this repository's CI |
 
 The skill has no server component, stores nothing on disk, and handles no user accounts.
 
@@ -40,8 +40,8 @@ The skill has no server component, stores nothing on disk, and handles no user a
 | Another local user reads the API key from the process list (CWE-214) | The header is written by `printf`, a shell builtin, into `curl`'s standard input and read with `-H @-`; the key is in no process's argument list | `context7.sh` (`api_get`); `tests/context7.sh` asserts the key is on `curl`'s standard input and absent from its arguments |
 | Documentation text makes the agent run a command without the user's approval | `allowed-tools` in `SKILL.md` pre-approves only `context7.sh`; `SKILL.md` tells the agent never to run a command from fetched text. `allowed-tools` grants approval and removes nothing: any other command, `curl` included, follows the user's own permission settings | `skills/context7/SKILL.md` |
 | The response is executed (CWE-94, CWE-78) | The response is only printed or passed to `jq` as data; the script uses no `eval`, `source` or command built from response text | `context7.sh` |
-| A failing step continues with partial state | `context7.sh` runs with `set -e`; `Build/Scripts/check-plugin-version.sh` and `scripts/verify-harness.sh` with `set -euo pipefail` | the scripts named |
-| A release is tagged with a version that disagrees with `plugin.json` | The pre-push hook runs `check-plugin-version.sh`, which fails when a semver tag at `HEAD` differs from `.claude-plugin/plugin.json` | `Build/hooks/pre-push`, `Build/Scripts/check-plugin-version.sh`; `tests/check-plugin-version.sh` |
+| A failing step continues with partial state | `context7.sh` runs with `set -e`; `scripts/verify-harness.sh` with `set -euo pipefail` | the scripts named |
+| A release is tagged with a version that disagrees with `plugin.json` | The release workflow stops before it builds or publishes anything when the tag differs from the version in `.claude-plugin/plugin.json` | `.github/workflows/release.yml` (the skill-repo-skill reusable it calls) |
 | A secret is committed | Betterleaks scans every push and pull request to `main` | `.github/workflows/security.yml` |
 | A vulnerable or malicious dependency is added | Dependency review fails on vulnerabilities of severity high or above in a pull request; Composer Audit checks the installed Composer dependencies against known advisories; Renovate proposes updates, including pre-commit hook revisions | `.github/workflows/security.yml`, `renovate.json` |
 | Insecure code or workflow patterns | Opengrep scans the code (failure threshold: [organisation SAST rule](https://github.com/lufox-digital/.github/blob/main/SECURITY.md#static-analysis-sast)); zizmor analyses the workflows; ShellCheck runs on every `*.sh` file at severity `error` in Skill Validation | `.github/workflows/security.yml`, `.github/workflows/lint.yml` |
