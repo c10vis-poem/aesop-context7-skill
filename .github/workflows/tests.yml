@@ -5,7 +5,7 @@ name: Skill Tests
 
 # Runs this repo's behavioural tests (tests/*.sh) via the skill-repo-skill
 # reusable. The other workflows validate structure, lint and security; none of
-# them executes context7.sh or check-plugin-version.sh. Not part of the central
+# them executes context7.sh. Not part of the central
 # skill template, so it carries its own notice.
 
 on:
